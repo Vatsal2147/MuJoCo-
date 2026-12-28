@@ -1,0 +1,137 @@
+<mujoco model="Twin rail tennis">
+  <compiler angle="radian"/>
+  <option timestep=".0005" integrator="implicitfast"/>
+  <statistic center="0 0 .68" extent="3.8"/>
+  <visual><headlight ambient=".48 .48 .48" diffuse=".55 .55 .55"/><global azimuth="112" elevation="-23" fovy="38"/></visual>
+  <default>
+    <geom condim="1" solref=".0187 .045" solimp=".99 .99 .001"/>
+    <default class="frame">
+      <geom contype="0" conaffinity="0" density="450" rgba=".1 .14 .2 1"/>
+      <joint axis="0 -1 0" armature=".012" damping=".2"/>
+    </default>
+  </default>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".17 .21 .26" rgb2=".19 .23 .28" width="256" height="256"/>
+    <material name="grid" texture="grid" texrepeat="5 5"/>
+    <material name="steel" rgba=".69 .76 .83 1" specular=".65"/>
+  </asset>
+  <worldbody>
+    <light type="directional" pos="0 0 4" dir="0 0 -1" diffuse=".5 .5 .5"/>
+    <camera name="side" pos="0 -3.2 1.6" xyaxes="1 0 0 0 0.45 0.9"/>
+    <camera name="p1_view" pos="-2.8 0 1.5" xyaxes="0 -1 0 0.4 0 0.9"/>
+
+    <geom name="floor" type="plane" size="6 6 0.1" material="grid"/>
+
+    <!-- TABLE: 2.74 x 1.525 m, top surface at z = 0.76 -->
+    <geom name="table_top" type="box" size="1.37 0.7625 0.01" pos="0 0 0.75" rgba="0.05 0.25 0.5 1"/>
+    <!-- white lines (visual only) -->
+    <geom type="box" size="1.37 0.01 0.0005" pos="0 0.7525 0.7605" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="1.37 0.01 0.0005" pos="0 -0.7525 0.7605" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="0.01 0.7625 0.0005" pos="1.36 0 0.7605" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="0.01 0.7625 0.0005" pos="-1.36 0 0.7605" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="1.37 0.0075 0.0005" pos="0 0 0.7605" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+    <!-- legs (visual only) -->
+    <geom type="box" size="0.03 0.03 0.37" pos="1.2 0.65 0.37" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="0.03 0.03 0.37" pos="1.2 -0.65 0.37" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="0.03 0.03 0.37" pos="-1.2 0.65 0.37" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+    <geom type="box" size="0.03 0.03 0.37" pos="-1.2 -0.65 0.37" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+
+    
+        <!-- NET: 15.25 cm tall, spans the table plus 15.25 cm posts on each side -->
+    <geom name="net" type="box" size="0.005 0.83875 0.07625" pos="0 0 0.83625" rgba="1 1 1 0.5"/>
+    <geom name="net_post_L" type="cylinder" size="0.01 0.07625" pos="0 0.83875 0.83625" rgba="0.1 0.1 0.1 1"/>
+    <geom name="net_post_R" type="cylinder" size="0.01 0.07625" pos="0 -0.83875 0.83625" rgba="0.1 0.1 0.1 1"/>
+    
+        <!-- BALL: 40 mm diameter, 2.7 g -->
+    <body name="ball" pos="0 0 1.2">
+      <freejoint name="ball_free"/>
+      <geom name="ball_geom" type="sphere" size="0.02" mass="0.0027" rgba="1 0.55 0 1"/>
+    </body>
+        <geom type="box" size=".006 .84 .004" pos="0 0 .912" rgba="1 1 1 1" contype="0" conaffinity="0"/>
+
+    <body name="p1_station" pos="-2.04 0 0" euler="0 0 0" childclass="frame">
+      <geom type="box" size=".11 1.07 .054" pos="0 0 .39"/>
+      <geom type="box" size=".08 .05 .18" pos="0 -0.97 .18"/>
+      <geom type="box" size=".19 .09 .02" pos="0 -0.97 .02"/>
+      <geom type="box" size=".115 .035 .09" pos="0 -1.04 .42" rgba=".98 .29 .08 1"/>
+      <geom type="cylinder" size=".017" fromto="-0.067 -1 .463 -0.067 1 .463" rgba=".75 .8 .85 1"/>
+      <geom type="box" size=".08 .05 .18" pos="0 0.97 .18"/>
+      <geom type="box" size=".19 .09 .02" pos="0 0.97 .02"/>
+      <geom type="box" size=".115 .035 .09" pos="0 1.04 .42" rgba=".98 .29 .08 1"/>
+      <geom type="cylinder" size=".017" fromto="0.067 -1 .463 0.067 1 .463" rgba=".75 .8 .85 1"/>
+      <body name="p1_base" pos="0 0 .51" gravcomp="1">
+        <joint name="p1_rail" type="slide" axis="0 1 0" range="-.86 .86"/>
+        <geom type="box" size=".115 .128 .042" rgba=".98 .29 .08 1"/>
+        <geom type="cylinder" size=".09 .08" pos="0 0 .119"/>
+        <body name="p1_upper" pos="0 0 .19" gravcomp="1">
+          <joint name="p1_shoulder" range="-.3 2.4"/>
+          <geom type="cylinder" size=".077 .09" euler="1.5708 0 0"/>
+          <geom type="capsule" size=".055" fromto="0 0 0 .48 0 0" rgba=".8 .85 .9 1"/>
+          <geom type="box" size=".15 .008 .022" pos=".24 -.052 0" rgba=".98 .29 .08 1"/>
+          <body name="p1_forearm" pos=".48 0 0" gravcomp="1">
+            <joint name="p1_elbow" range="-2.95 -.05"/>
+            <geom type="cylinder" size=".066 .076" euler="1.5708 0 0"/>
+            <geom type="cylinder" size=".039 .08" euler="1.5708 0 0" rgba=".98 .29 .08 1"/>
+            <geom type="capsule" size=".04" fromto="0 0 0 .38 0 0" rgba=".72 .78 .84 1"/>
+            <body name="p1_wrist" pos=".42 0 0" gravcomp="1">
+              <joint name="p1_pitch" range="-2 2"/>
+              <joint name="p1_yaw" axis="0 0 1" range="-.6 .6"/>
+              <geom type="sphere" size=".048"/>
+              <geom type="cylinder" size=".017" fromto="0 0 0 .13 0 0" rgba=".6 .39 .19 1"/>
+              <geom name="p1_blade" type="cylinder" size=".085 .007" pos=".14 0 0" euler="0 1.5707963 0" mass=".15" rgba=".98 .29 .08 1" contype="1" conaffinity="1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <body name="p2_station" pos="2.04 0 0" euler="0 0 3.14159265" childclass="frame">
+      <geom type="box" size=".11 1.07 .054" pos="0 0 .39"/>
+      <geom type="box" size=".08 .05 .18" pos="0 -0.97 .18"/>
+      <geom type="box" size=".19 .09 .02" pos="0 -0.97 .02"/>
+      <geom type="box" size=".115 .035 .09" pos="0 -1.04 .42" rgba=".05 .69 .82 1"/>
+      <geom type="cylinder" size=".017" fromto="-0.067 -1 .463 -0.067 1 .463" rgba=".75 .8 .85 1"/>
+      <geom type="box" size=".08 .05 .18" pos="0 0.97 .18"/>
+      <geom type="box" size=".19 .09 .02" pos="0 0.97 .02"/>
+      <geom type="box" size=".115 .035 .09" pos="0 1.04 .42" rgba=".05 .69 .82 1"/>
+      <geom type="cylinder" size=".017" fromto="0.067 -1 .463 0.067 1 .463" rgba=".75 .8 .85 1"/>
+      <body name="p2_base" pos="0 0 .51" gravcomp="1">
+        <joint name="p2_rail" type="slide" axis="0 1 0" range="-.86 .86"/>
+        <geom type="box" size=".115 .128 .042" rgba=".05 .69 .82 1"/>
+        <geom type="cylinder" size=".09 .08" pos="0 0 .119"/>
+        <body name="p2_upper" pos="0 0 .19" gravcomp="1">
+          <joint name="p2_shoulder" range="-.3 2.4"/>
+          <geom type="cylinder" size=".077 .09" euler="1.5708 0 0"/>
+          <geom type="capsule" size=".055" fromto="0 0 0 .48 0 0" rgba=".8 .85 .9 1"/>
+          <geom type="box" size=".15 .008 .022" pos=".24 -.052 0" rgba=".05 .69 .82 1"/>
+          <body name="p2_forearm" pos=".48 0 0" gravcomp="1">
+            <joint name="p2_elbow" range="-2.95 -.05"/>
+            <geom type="cylinder" size=".066 .076" euler="1.5708 0 0"/>
+            <geom type="cylinder" size=".039 .08" euler="1.5708 0 0" rgba=".05 .69 .82 1"/>
+            <geom type="capsule" size=".04" fromto="0 0 0 .38 0 0" rgba=".72 .78 .84 1"/>
+            <body name="p2_wrist" pos=".42 0 0" gravcomp="1">
+              <joint name="p2_pitch" range="-2 2"/>
+              <joint name="p2_yaw" axis="0 0 1" range="-.6 .6"/>
+              <geom type="sphere" size=".048"/>
+              <geom type="cylinder" size=".017" fromto="0 0 0 .13 0 0" rgba=".6 .39 .19 1"/>
+              <geom name="p2_blade" type="cylinder" size=".085 .007" pos=".14 0 0" euler="0 1.5707963 0" mass=".15" rgba=".05 .69 .82 1" contype="1" conaffinity="1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="p1_rail_act" joint="p1_rail" kp="7500" kv="480"/>
+    <position name="p1_shoulder_act" joint="p1_shoulder" kp="4000" kv="110"/>
+    <position name="p1_elbow_act" joint="p1_elbow" kp="2300" kv="50"/>
+    <position name="p1_pitch_act" joint="p1_pitch" kp="340" kv="5"/>
+    <position name="p1_yaw_act" joint="p1_yaw" kp="340" kv="5"/>
+    <position name="p2_rail_act" joint="p2_rail" kp="7500" kv="480"/>
+    <position name="p2_shoulder_act" joint="p2_shoulder" kp="4000" kv="110"/>
+    <position name="p2_elbow_act" joint="p2_elbow" kp="2300" kv="50"/>
+    <position name="p2_pitch_act" joint="p2_pitch" kp="340" kv="5"/>
+    <position name="p2_yaw_act" joint="p2_yaw" kp="340" kv="5"/>
+  </actuator>
+</mujoco>
+
